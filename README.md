@@ -1,10 +1,12 @@
 # Customer Churn Prediction System
 
+An end-to-end Machine Learning project that predicts customer churn using Python, Scikit-learn, FastAPI, Streamlit, Docker, and MLflow.
+
 ## Project Overview
 
-The Customer Churn Prediction System is a Machine Learning project that predicts whether a customer is likely to leave a telecom service.
+The Customer Churn Prediction System predicts whether a telecom customer is likely to leave a service.
 
-It uses customer information, service details, contract type, payment method, and usage details to predict churn probability and classify customers into risk levels.
+The application uses customer demographics, service subscriptions, contract details, payment methods, and usage information to calculate churn probability and classify customers into High, Medium, and Low risk categories.
 
 ## Technologies Used
 
@@ -18,11 +20,17 @@ It uses customer information, service details, contract type, payment method, an
 - Streamlit
 - Docker
 - Joblib
+- Pytest
+- GitHub Actions
 
 ## Project Structure
 
 ```text
-Customer churn Prediction/
+Customer-Churn-Prediction/
+│
+├── .github/
+│   └── workflows/
+│       └── python-tests.yml
 │
 ├── api/
 │   ├── __init__.py
@@ -32,16 +40,28 @@ Customer churn Prediction/
 │   └── app.py
 │
 ├── data/
-├── logs/
+│   ├── Churn.csv
+│   ├── Churn_Cleaned.csv
+│   ├── Churn_EDA_Completed.csv
+│   └── Churn_Feature_Engineered.csv
+│
 ├── models/
 │   └── churn_model.joblib
 │
 ├── notebooks/
-├── reports/
-├── src/
+│   ├── 01_EDA.ipynb
+│   ├── 02_Feature_Engineering.ipynb
+│   └── 03_Model_Building.ipynb
+│
 ├── tests/
+│   └── test_api.py
+│
+├── architecture.md
+├── architecture.png
+├── case_study.md
 ├── Dockerfile
 ├── .dockerignore
+├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
@@ -53,25 +73,32 @@ Customer churn Prediction/
 3. Feature engineering
 4. Data preprocessing
 5. Model training
-6. Model comparison and hyperparameter tuning
-7. MLflow experiment tracking
-8. Model evaluation
-9. Model deployment using FastAPI
-10. User interface using Streamlit
-11. Docker containerization
-12. Prediction logging
+6. Model comparison
+7. Stratified cross-validation
+8. Hyperparameter tuning
+9. MLflow experiment tracking
+10. Model evaluation and selection
+11. FastAPI deployment
+12. Streamlit frontend development
+13. Docker containerization
+14. Prediction logging
+15. Automated testing and GitHub Actions
 
 ## Models Trained
+
+Three machine learning algorithms were evaluated:
 
 - Logistic Regression
 - Random Forest
 - XGBoost
 
-Logistic Regression was selected as the final model because of its churn detection recall and interpretability.
+**Final Model: Logistic Regression**
+
+Logistic Regression was selected because of its strong churn detection recall and interpretability.
 
 ## Model Performance
 
-Final model test results:
+Final model performance on the test dataset:
 
 | Metric | Score |
 |---|---:|
@@ -82,24 +109,48 @@ Final model test results:
 | ROC-AUC | 84.12% |
 | PR-AUC | 64.89% |
 
-## Risk Classification
+## Customer Risk Classification
 
-Customers are classified into three risk levels:
+The system classifies customers based on their predicted churn probability.
 
-- **High Risk:** Churn probability >= 50%
-- **Medium Risk:** Churn probability >= 30% and < 50%
-- **Low Risk:** Churn probability < 30%
+| Risk Level | Churn Probability |
+|---|---|
+| High | >= 50% |
+| Medium | >= 30% and < 50% |
+| Low | < 30% |
 
-## API Endpoints
+## Application Features
 
-The FastAPI application provides:
+### 1. Individual Customer Prediction
+- Enter customer details.
+- Predict churn probability.
+- Display churn prediction.
+- Display customer risk level.
+
+### 2. Batch Customer Prediction
+- Upload customer data using CSV.
+- Predict churn for multiple customers.
+- View prediction summaries.
+- Download the results as a CSV file.
+
+### 3. Churn Drivers Visualization
+- Display the top 10 positive Logistic Regression coefficients.
+- Visualize important churn-associated features.
+
+### 4. Prediction Logging
+- Record prediction timestamps.
+- Store churn predictions.
+- Store churn probabilities.
+- Record customer risk levels.
+
+## FastAPI Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/` | Home |
 | GET | `/health` | API health check |
-| POST | `/predict` | Predict churn for one customer |
-| POST | `/predict/batch` | Predict churn for multiple customers |
+| POST | `/predict` | Individual customer prediction |
+| POST | `/predict/batch` | Batch customer prediction |
 
 API documentation:
 
@@ -107,31 +158,31 @@ API documentation:
 
 ## Running the Project Locally
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Samuel4123/Customer-Churn-Prediction.git
 ```
 
-### 2. Navigate to the project folder
+### 2. Navigate to the Project
 
 ```bash
-cd "Customer churn Prediction"
+cd Customer-Churn-Prediction
 ```
 
-### 3. Create and activate a virtual environment
+### 3. Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-Windows PowerShell:
+Activate it in Windows PowerShell:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-### 4. Install dependencies
+### 4. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -143,23 +194,29 @@ pip install -r requirements.txt
 python -m uvicorn api.main:app --reload
 ```
 
-### 6. Start Streamlit
+Open another terminal and activate the virtual environment.
 
-Open another terminal and run:
+### 6. Start Streamlit
 
 ```bash
 python -m streamlit run app/app.py
 ```
 
+### 7. Access the Applications
+
+- Streamlit: `http://localhost:8501`
+- FastAPI: `http://localhost:8000`
+- API Documentation: `http://localhost:8000/docs`
+
 ## Running with Docker
 
-Build the Docker image:
+### Build Docker Image
 
 ```bash
 docker build -t customer-churn-app .
 ```
 
-Run the container:
+### Run Docker Container
 
 ```bash
 docker run -p 8000:8000 -p 8501:8501 customer-churn-app
@@ -167,33 +224,66 @@ docker run -p 8000:8000 -p 8501:8501 customer-churn-app
 
 Access the applications:
 
-- FastAPI: `http://localhost:8000/docs`
 - Streamlit: `http://localhost:8501`
+- FastAPI: `http://localhost:8000/docs`
 
-## Prediction Logging
+## MLflow Experiment Tracking
 
-The system records prediction metadata, including:
+MLflow was used to track model experiments, including:
 
-- Prediction timestamp
-- Churn prediction
-- Churn probability
-- Risk level
+- Model parameters
+- Evaluation metrics
+- Baseline model runs
+- Tuned model runs
 
-Log file:
+Six experiment runs were recorded across the three algorithms.
 
-```text
-logs/predictions.jsonl
+## Automated Testing
+
+Pytest was used to test the FastAPI application.
+
+Tests include:
+
+- API health check
+- Home endpoint
+- Customer churn prediction
+
+Run tests using:
+
+```bash
+python -m pytest tests/ -v
 ```
+
+All three tests passed successfully.
+
+## GitHub Actions
+
+GitHub Actions automates the testing process whenever changes are pushed to the main branch or a pull request is created.
+
+Workflow file:
+
+`.github/workflows/python-tests.yml`
+
+**Current Status:** Automated workflow completed successfully.
+
+## Documentation
+
+- [Architecture Diagram](architecture.png)
+- [Architecture Documentation](architecture.md)
+- [Project Case Study](case_study.md)
 
 ## Future Improvements
 
-- Improve prediction accuracy.
-- Add batch CSV upload and download to the Streamlit interface.
-- Add feature importance visualizations.
-- Implement automated testing.
-- Add CI/CD using GitHub Actions.
-- Improve monitoring and model performance tracking.
+- Improve model performance through additional feature engineering.
+- Explore advanced ensemble models.
+- Add enhanced monitoring and model drift detection.
+- Deploy the application to a cloud platform.
+- Implement continuous model retraining.
 
 ## Author
 
-Customer Churn Prediction – Machine Learning Project
+**Jaison Samuel Raj**
+
+Computer Science | Python | Machine Learning | Data Analytics
+
+GitHub: https://github.com/Samuel4123
